@@ -16,7 +16,7 @@ Pele 的逐个数值比对。它是 [limu](https://github.com/firede/limu) 的 R
 
 ## 使用
 
-limu-rs 需要 Rust 1.95 或更新的版本。添加 `limu`，以及要用来绘制的后端。
+limu-rs 需要 Rust 1.95 或更新的版本，limu-gpui 需要 1.100，与 GPUI 相同。添加 `limu`，以及要用来绘制的后端。
 
 ```sh
 cargo add limu

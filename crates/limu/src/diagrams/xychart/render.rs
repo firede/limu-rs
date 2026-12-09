@@ -614,8 +614,8 @@ pub(crate) fn layout(model: &XyChartDb, config: &Map, o: &Options) -> Result<Sce
             bar += 1;
             let mut parts = Vec::new();
             let mut bounds = Rect::default();
-            for i in 0..n {
-                let Some(value) = finite(plot.data[i].1) else {
+            for (i, point) in plot.data.iter().enumerate().take(n) {
+                let Some(value) = finite(point.1) else {
                     continue;
                 };
                 let c = place(i, n);
