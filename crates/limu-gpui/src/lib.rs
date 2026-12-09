@@ -2,7 +2,7 @@
 //! text system.
 //!
 //! A scene is painted in an element's paint phase, its origin at a point of the window and each
-//! of its units a number of pixels. Paths are tessellated by GPUI, filled by the nonzero rule
+//! of its units a number of pixels. Paths are drawn by GPUI, filled by the nonzero rule
 //! and stroked with SVG's caps, joins and mitre limit. Text is shaped by GPUI's text system in
 //! the families the host names, and painted glyph by glyph on the run's baseline, so a diagram
 //! measured with [`TextMeasurer`] is drawn in the faces it was measured in.
@@ -205,8 +205,7 @@ impl GpuiCanvas<'_> {
         let t = self.at();
         match &mut self.out {
             Out::Window { window, .. } => {
-                let mut b =
-                    PathBuilder::fill().with_style(PathStyle::Fill(gpui::FillOptions::non_zero()));
+                let mut b = PathBuilder::fill().with_style(PathStyle::Fill(non_zero()));
                 trace(&mut b, path, t);
                 if let Ok(p) = b.build() {
                     window.paint_path(p, hsla(ink));
@@ -318,8 +317,7 @@ impl GpuiCanvas<'_> {
                             (at + w, base + top + thick),
                             (at, base + top + thick),
                         ]);
-                        let mut b = PathBuilder::fill()
-                            .with_style(PathStyle::Fill(gpui::FillOptions::non_zero()));
+                        let mut b = PathBuilder::fill().with_style(PathStyle::Fill(non_zero()));
                         trace(&mut b, &p, Affine::IDENTITY);
                         if let Ok(p) = b.build() {
                             window.paint_path(p, color);
@@ -606,23 +604,29 @@ fn shift(face: Face, size: f64) -> f64 {
     }
 }
 
-/// How lyon, which GPUI tessellates with, strokes a line as SVG would.
+/// How GPUI fills a path as SVG does by default: where the winding number is not zero.
+fn non_zero() -> gpui::FillOptions {
+    gpui::FillOptions {
+        fill_rule: gpui::FillRule::NonZero,
+    }
+}
+
+/// How GPUI strokes a line as SVG would. Its miter limit is SVG's.
 fn stroke_options(width: f64, cap: Cap, join: Join) -> gpui::StrokeOptions {
-    gpui::StrokeOptions::default()
-        .with_line_width(width as f32)
-        .with_line_cap(match cap {
-            Cap::Butt => lyon::tessellation::LineCap::Butt,
-            Cap::Round => lyon::tessellation::LineCap::Round,
-            Cap::Square => lyon::tessellation::LineCap::Square,
-        })
-        .with_line_join(match join {
-            Join::Miter => lyon::tessellation::LineJoin::Miter,
-            Join::Round => lyon::tessellation::LineJoin::Round,
-            Join::Bevel => lyon::tessellation::LineJoin::Bevel,
-        })
-        // lyon bevels a corner where the miter is longer than twice its limit times the
-        // line's width, where SVG takes once, so it is given half.
-        .with_miter_limit((limu_scene::MITER_LIMIT / 2.0) as f32)
+    gpui::StrokeOptions {
+        line_width: width as f32,
+        line_cap: match cap {
+            Cap::Butt => gpui::LineCap::Butt,
+            Cap::Round => gpui::LineCap::Round,
+            Cap::Square => gpui::LineCap::Square,
+        },
+        line_join: match join {
+            Join::Miter => gpui::LineJoin::Miter,
+            Join::Round => gpui::LineJoin::Round,
+            Join::Bevel => gpui::LineJoin::Bevel,
+        },
+        miter_limit: limu_scene::MITER_LIMIT as f32,
+    }
 }
 
 /// Adds a scene's path, placed by a transform, to a path builder.

@@ -270,8 +270,7 @@ pub(crate) fn layout_c4(
     let mut i = 0;
     while i < order.len() {
         let at = order[i];
-        for k in 0..groups[at].kids.len() {
-            let kid = groups[at].kids[k];
+        for &kid in &groups[at].kids {
             depths.insert(kid, depths[&at] + 1.0);
             order.push(kid);
         }

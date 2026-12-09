@@ -16,7 +16,7 @@ compare its output with Pele's, number for number. It is the Rust sibling of
 
 ## Using it
 
-limu-rs needs Rust 1.95 or later. Add `limu`, and the backend you draw with.
+limu-rs needs Rust 1.95 or later, and limu-gpui needs 1.100, as GPUI does. Add `limu`, and the backend you draw with.
 
 ```sh
 cargo add limu

@@ -127,7 +127,7 @@ fn main() {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..WindowOptions::default()
             },
-            |window, cx| {
+            move |window, cx| {
                 cx.new(|cx| {
                     let focus = cx.focus_handle();
                     window.focus(&focus, cx);
@@ -141,7 +141,7 @@ fn main() {
                 })
             },
         )
-        .expect("a window");
+        .detach_and_log_err(cx);
         cx.activate(true);
     });
 }

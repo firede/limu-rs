@@ -129,30 +129,34 @@ fn turns_clockwise() {
 }
 
 // A corner whose miter is 4.35 times the line's width is bevelled, as SVG bevels a miter
-// longer than 4 times it, and one of 2.24 times is mitred.
+// longer than 4 times it, and one of 2.24 times is mitred. GPUI strokes a path with
+// tiny-skia's stroker, which is given GPUI's options as they are.
 #[test]
 fn limits_miters_as_svg() {
-    use lyon::tessellation::{BuffersBuilder, StrokeTessellator, StrokeVertex, VertexBuffers};
     let extent = |join| {
-        let mut b = lyon::path::Path::builder();
-        b.begin(lyon::math::point(0.0, 150.0));
-        b.line_to(lyon::math::point(25.0, 100.0));
-        b.line_to(lyon::math::point(50.0, 150.0));
-        b.line_to(lyon::math::point(50.0, 100.0));
-        b.end(false);
-        let mut out: VertexBuffers<lyon::math::Point, u16> = VertexBuffers::new();
-        StrokeTessellator::new()
-            .tessellate_path(
-                &b.build(),
-                &stroke_options(8.0, Cap::Butt, join),
-                &mut BuffersBuilder::new(&mut out, |v: StrokeVertex| v.position()),
+        let mut b = tiny_skia_path::PathBuilder::new();
+        b.move_to(0.0, 150.0);
+        b.line_to(25.0, 100.0);
+        b.line_to(50.0, 150.0);
+        b.line_to(50.0, 100.0);
+        let o = stroke_options(8.0, Cap::Butt, join);
+        assert_eq!(o.line_join, gpui::LineJoin::Miter);
+        let outline = b
+            .finish()
+            .unwrap()
+            .stroke(
+                &tiny_skia_path::Stroke {
+                    width: o.line_width,
+                    miter_limit: o.miter_limit,
+                    line_cap: tiny_skia_path::LineCap::Butt,
+                    line_join: tiny_skia_path::LineJoin::Miter,
+                    dash: None,
+                },
+                1.0,
             )
             .unwrap();
-        let ys = out.vertices.iter().map(|p| p.y);
-        (
-            ys.clone().fold(f32::MAX, f32::min),
-            ys.fold(f32::MIN, f32::max),
-        )
+        let b = outline.bounds();
+        (b.top(), b.bottom())
     };
     let (top, bottom) = extent(Join::Miter);
     // The top corner is mitred 4 times 2.24 above it. The bottom one would be 4 times 4.35 below.
