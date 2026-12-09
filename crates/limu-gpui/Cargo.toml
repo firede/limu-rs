@@ -1,7 +1,7 @@
 [package]
 name = "limu-gpui"
 description = "Draws limu's scenes in GPUI windows, measuring text with GPUI's text system."
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 # GPUI needs a later Rust than the other crates do.
 rust-version = "1.100"
@@ -21,7 +21,7 @@ exclude = ["tests/golden"]
 
 [dependencies]
 gpui = { package = "gpui-pre", version = "0.3.16" }
-limu-scene = { path = "../limu-scene", version = "0.2.1" }
+limu-scene = { path = "../limu-scene", version = "0.2.2" }
 
 [dev-dependencies]
 # Without font-kit, GPUI on macOS has no text system and sets no glyphs.

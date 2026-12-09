@@ -2562,14 +2562,14 @@ dependencies = [
 
 [[package]]
 name = "limu"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "limu-scene",
 ]
 
 [[package]]
 name = "limu-gpui"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "gpui-pre",
  "gpui-pre-platform",
@@ -2581,7 +2581,7 @@ dependencies = [
 
 [[package]]
 name = "limu-samples"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "limu",
  "limu-scene",
@@ -2589,7 +2589,7 @@ dependencies = [
 
 [[package]]
 name = "limu-scene"
-version = "0.2.1"
+version = "0.2.2"
 
 [[package]]
 name = "linebender_resource_handle"
